@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Full-Stack App - Admin Dashboard</title>
+  
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+  <div class="container-fluid">
+    <a class="navbar-brand" href="#/home">Full-Stack App</a>
+
+    <ul class="navbar-nav ms-auto">
+      <li class="nav-item role-logged-out">
+        <a class="nav-link" href="#/login">Login</a>
+      </li>
+      <li class="nav-item role-logged-out">
+        <a class="nav-link" href="#/register">Register</a>
+      </li>
+
+      <li class="nav-item dropdown role-logged-in d-none">
+        <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown" id="navbarDropdown">
+          Username
+        </a>
+        <ul class="dropdown-menu dropdown-menu-end">
+          <li><a class="dropdown-item" href="#/profile">Profile</a></li>
+          <li><a class="dropdown-item" href="#/my-requests">My Requests</a></li>
+          <li><hr class="dropdown-divider role-admin d-none"></li>
+          <li class="role-admin d-none"><a class="dropdown-item" href="#/employees">Employees</a></li>
+          <li class="role-admin d-none"><a class="dropdown-item" href="#/accounts">Accounts</a></li>
+          <li class="role-admin d-none"><a class="dropdown-item" href="#/departments">Departments</a></li>
+          <li><hr class="dropdown-divider"></li>
+          <li><a class="dropdown-item text-danger" href="#/logout">Logout</a></li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+</nav>
+
+<main class="container mt-4">
+  <section id="home-page" class="page active">
+    <h1>Home</h1>
+    <p>Welcome to the Full-Stack App demo.</p>
+  </section>
+
+  <section id="register-page" class="page">
+    <h1>Register</h1>
+    <form onsubmit="registerUser(event)">
+      <div class="mb-3"><label class="form-label">Username</label><input type="text" id="reg-username" class="form-control" required></div>
+      <div class="mb-3"><label class="form-label">Email</label><input type="email" id="reg-email" class="form-control" required></div>
+      <div class="mb-3"><label class="form-label">Password</label><input type="password" id="reg-password" class="form-control" required></div>
+      <div class="mb-3">
+        <label class="form-label">Role</label>
+        <select id="reg-role" class="form-select">
+          <option value="User">User</option>
+          <option value="Admin">Admin</option>
+        </select>
+      </div>
+      <button class="btn btn-success">Register</button>
+    </form>
+  </section>
+
+  <section id="verify-email-page" class="page">
+    <h1>Email Verification</h1>
+    <div class="alert alert-success">Verification email sent to <strong id="verify-email-text"></strong></div>
+    <button class="btn btn-success" onclick="simulateVerification()">Simulate Verification</button>
+  </section>
+
+  <section id="login-page" class="page">
+    <h1>Login</h1>
+    <form onsubmit="loginUser(event)">
+      <div class="mb-3"><label class="form-label">Username</label><input type="text" id="login-username" class="form-control" required></div>
+      <div class="mb-3"><label class="form-label">Password</label><input type="password" id="login-password" class="form-control" required></div>
+      <button class="btn btn-primary">Login</button>
+    </form>
+  </section>
+
+  <section id="profile-page" class="page">
+    <h2 class="mb-4 fw-normal">My Profile</h2>
+    <div class="profile-card p-4">
+      <div id="profile-view-mode">
+        <h4 id="profile-name" class="fw-bold mb-3">Admin User</h4>
+        <p class="mb-1"><strong>Email:</strong> <span id="profile-email">admin@example.com</span></p>
+        <p class="mb-4"><strong>Role:</strong> <span id="profile-role">Admin</span></p>
+        <button class="btn btn-outline-primary px-3" onclick="toggleProfileEdit(true)">Edit Profile</button>
+      </div>
+
+      <div id="profile-edit-mode" class="edit-mode">
+        <form onsubmit="saveProfile(event)">
+          <div class="mb-3"><label class="form-label">Username</label><input type="text" id="edit-username" class="form-control"></div>
+          <div class="mb-3"><label class="form-label">Email</label><input type="email" id="edit-email" class="form-control"></div>
+          <div class="mb-3">
+            <label class="form-label">Role</label>
+            <select id="edit-role" class="form-select"><option value="User">User</option><option value="Admin">Admin</option></select>
+          </div>
+          <div class="mt-4">
+              <button type="submit" class="btn btn-primary me-2 px-4">Save Changes</button>
+              <button type="button" class="btn btn-secondary px-4" onclick="toggleProfileEdit(false)">Cancel</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section id="departments-page" class="page">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h2>Departments</h2>
+      <button class="btn btn-success" onclick="openDepartmentModal()">+ Add Department</button>
+    </div>
+    <div class="card shadow-sm">
+      <table class="table table-hover mb-0 align-middle">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Description</th>
+            <th style="width: 160px;">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="departments-list"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="accounts-page" class="page">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h2>Accounts</h2>
+      <button class="btn btn-success" onclick="prepareAddAccount()">+ Add Account</button>
+    </div>
+
+    <div class="table-container shadow-sm mb-4">
+      <table class="table table-hover mb-0 align-middle">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Verified</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="accounts-list"></tbody>
+      </table>
+    </div>
+
+    <div id="account-form-container" class="account-form-card shadow-sm d-none">
+        <div class="card-header-gray">Add/Edit Account</div>
+        <div class="p-4">
+            <form id="account-form" onsubmit="saveAccount(event)">
+                <input type="hidden" id="acc-id">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">First Name</label>
+                        <input type="text" id="acc-fname" class="form-control">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Last Name</label>
+                        <input type="text" id="acc-lname" class="form-control">
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Email</label>
+                    <input type="email" id="acc-email" class="form-control">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Password</label>
+                    <input type="password" id="acc-pass" class="form-control">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Role</label>
+                    <select id="acc-role" class="form-select">
+                        <option value="User">User</option>
+                        <option value="Admin">Admin</option>
+                    </select>
+                </div>
+                <div class="mb-3 form-check">
+                    <input type="checkbox" id="acc-verified" class="form-check-input">
+                    <label class="form-check-label">Verified</label>
+                </div>
+                <div class="mt-4">
+                    <button type="submit" class="btn btn-primary me-2 px-4">Save</button>
+                    <button type="button" class="btn btn-secondary px-4" onclick="hideAccountForm()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+  </section>
+
+  <section id="my-requests-page" class="page">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h2 class="fw-bold">My Requests</h2>
+      <button class="btn btn-success" onclick="openRequestModal()">+ New Request</button>
+    </div>
+    
+    <div id="requests-list-container" class="table-container shadow-sm d-none">
+        <table class="table table-hover mb-0 align-middle">
+          <thead>
+            <tr>
+              <th>Request Type</th>
+              <th>Items</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="requests-list"></tbody>
+        </table>
+    </div>
+
+    <div id="requests-empty-state" class="empty-state-container">
+      <p class="text-muted mb-3">You have no requests yet.</p>
+      <button class="btn btn-success" onclick="openRequestModal()">Create One</button>
+    </div>
+  </section>
+
+  <section id="employees-page" class="page">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h2>Employees</h2>
+      <button class="btn btn-success" onclick="prepareAddEmployee()">+ Add Employee</button>
+    </div>
+
+    <div class="table-container shadow-sm mb-4">
+      <table class="table table-hover mb-0 align-middle text-center">
+        <thead class="table-light">
+          <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Position</th>
+            <th>Dept</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="employees-list">
+          <tr>
+            <td colspan="5" class="py-3 text-muted">No employees.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div id="employee-form-container" class="account-form-card shadow-sm d-none">
+      <div class="card-header-gray">Add/Edit Employee</div>
+      <div class="p-4">
+        <form id="employee-form" onsubmit="saveEmployee(event)">
+          <input type="hidden" id="emp-internal-idx">
+          <div class="mb-3">
+            <label class="form-label">Employee ID</label>
+            <input type="text" id="emp-id" class="form-control">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">User Email</label>
+            <input type="email" id="emp-email" class="form-control">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Position</label>
+            <input type="text" id="emp-pos" class="form-control">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Department</label>
+            <select id="emp-dept" class="form-select"></select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Hire Date</label>
+            <input type="date" id="emp-date" class="form-control">
+          </div>
+          <div class="mt-4">
+            <button type="submit" class="btn btn-primary px-4 me-2">Save</button>
+            <button type="button" class="btn btn-secondary px-4" onclick="hideEmployeeForm()">Cancel</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="modal fade" id="deptModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="deptModalLabel">Add Department</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="edit-dept-id">
+          <div class="mb-3"><label class="form-label">Name</label><input type="text" id="dept-name" class="form-control"></div>
+          <div class="mb-3"><label class="form-label">Description</label><input type="text" id="dept-desc" class="form-control"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-primary" onclick="saveDepartment()">Save Department</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<div class="modal fade" id="requestModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold">New Request</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <label class="form-label text-muted small">Type</label>
+          <input type="text" id="req-type" class="form-control" value="Equipment">
+        </div>
+        <div class="mb-2">
+          <label class="form-label text-muted small">Items</label>
+          <div id="items-container"></div>
+        </div>
+      </div>
+      <div class="modal-footer justify-content-start border-0">
+        <button type="button" class="btn btn-primary px-4" onclick="submitRequest()">Submit Request</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="script.js"></script>
+
+</body>
+</html>

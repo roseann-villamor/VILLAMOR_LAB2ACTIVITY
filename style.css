@@ -1,0 +1,46 @@
+body { background-color: #f8f9fa; }
+.page { display: none; }
+.page.active { display: block; }
+
+/* Profile Card Styling */
+.profile-card {
+  max-width: 800px;
+  border: 1px solid #dee2e6;
+  border-radius: 0.375rem;
+  background-color: #fff;
+}
+
+.edit-mode { display: none; }
+
+/* Custom Table Styling */
+.table thead { background-color: #fcfcfc; }
+.table-container { background: white; border-radius: 4px; border: 1px solid #dee2e6; overflow: hidden; }
+
+/* Form Styling */
+.account-form-card {
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    background: white;
+}
+.card-header-gray {
+    background-color: #f8f9fa;
+    border-bottom: 1px solid #ddd;
+    padding: 10px 15px;
+    font-weight: 500;
+}
+
+/* My Requests Specific Styling */
+.empty-state-container {
+  padding: 20px 0;
+}
+.item-row {
+  margin-bottom: 8px;
+}
+.btn-remove {
+  color: #dc3545;
+  border-color: #dc3545;
+}
+.btn-remove:hover {
+  background-color: #dc3545;
+  color: white;
+}
